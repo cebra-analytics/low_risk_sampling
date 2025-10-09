@@ -250,7 +250,33 @@ recommended_sample_size <- function(threshold1, threshold2, prior_N, prior_y, re
   return(result)
 }
 
+# isolated expected_probability_of_right_colour(..) taken from recommended_sample_size
+# takes in N_list (list of number of future samples we could have) and outputs the expected probability of the right colour
+expected_probability_of_right_colour_fun <- function(N_list, threshold1, threshold2, prior_N, prior_y, rel_tol,dist_type="normal"){
+  if (threshold1 > threshold2) {
+    stop("T1>T2, hence the prior is already 'red'")
+  }
+  else{
+    m_norm_probabilites_above_T2_internal <- memoise(norm_probabilites_above_T2_internal)
+    
+    second_normalisation <- function(rate_list){
+      sapply(rate_list, function(x) m_norm_probabilites_above_T2_internal(x,threshold2,prior_N, prior_y))
+    }
+    normalisation_ans <-integrate(second_normalisation,threshold2,1,rel.tol = rel_tol)$value
+    
+    expected_probability_of_right_colour <- function (N){
+      funct_to_integrate <- function(rate_list){
+        sapply(rate_list, function(x) m_norm_probabilites_above_T2_internal(x,threshold2,prior_N, prior_y,rel_tol)/normalisation_ans*prob_correct_colour(N,x, threshold1, threshold2,prior_N,prior_y,dist_type=dist_type))
+      }
+      ans <-integrate(funct_to_integrate,threshold2,1,rel.tol = rel_tol)
+      ans_value <- ans$value
+      return(ans_value)
+    }
+    
+    m_expected_probability_of_right_colour <- memoise(expected_probability_of_right_colour)
 
-
-
+    probs <- sapply(N_list, function(x) m_expected_probability_of_right_colour(x) )
+    return(probs)
+  } 
+}
 
