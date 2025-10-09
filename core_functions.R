@@ -196,8 +196,8 @@ recommended_sample_size <- function(threshold1, threshold2, prior_N, prior_y, re
   }
   
   # finding a good start point for the optimiser, assuming monotonicly increasing function
-  start_N = 1000
-  start_N_increment = 1000
+  start_N = 100
+  start_N_increment = 100
   prob_over_95 = FALSE
   previous_prob_of_colour<- 0.0
   while(!prob_over_95 ){
@@ -238,6 +238,12 @@ recommended_sample_size <- function(threshold1, threshold2, prior_N, prior_y, re
   result<-optimise(function (x) (m_expected_probability_of_right_colour(x)-.95)^2,interval =c(N_lb, N_ub))
   if(abs(result$minimum - N_ub)<0.0001){
     stop("T1 and T2 too close to calculate properly or some other nonlinearity")
+  }
+  if (m_expected_probability_of_right_colour(result$minimum)<0.94999){
+    stop(paste0("result was ", result$minimum, ", with expected probability of right colour being too low: ", m_expected_probability_of_right_colour(result$minimum)))
+  }
+  if (m_expected_probability_of_right_colour(result$minimum-1)>0.95){
+    stop(paste0("result N (minimum) was ", result$minimum, ", but N-1 is actually still valid (optimiser failed)"))
   }
   
   
