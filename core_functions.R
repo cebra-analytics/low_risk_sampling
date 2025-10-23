@@ -27,13 +27,13 @@ calc_threshold_1 <- function(threshold1_at_prior_level,a,b){
 
 # checks whether a beta distribution B(a,b) satisfies the colours green/orange/red
 is_green <- function(threshold1, a,b){
-  pbeta(threshold1, a,b) >= 0.95
+  round(pbeta(threshold1, a, b), 6) >= 0.95
 }
 is_orange <-function(threshold2,a,b){
-  pbeta(threshold2, a,b) >= 0.95
+  round(pbeta(threshold1, a, b), 6) >= 0.95
 }
 is_red <- function(threshold2,a,b){
-  pbeta(threshold2, a,b) < 0.95
+  round(pbeta(threshold2, a, b), 6) < 0.95
 }
 
 
